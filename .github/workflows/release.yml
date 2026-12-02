@@ -82,6 +82,8 @@ jobs:
         run: |
           case "$TARGET" in
             aarch64-unknown-linux-gnu)
+              echo CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc >> "$GITHUB_ENV"
+              echo CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc >> "$GITHUB_ENV"
               echo JEMALLOC_SYS_WITH_LG_PAGE=16 >> "$GITHUB_ENV" ;;
             aarch64-unknown-linux-musl)
               echo CC=aarch64-linux-gnu-gcc >> "$GITHUB_ENV"
@@ -96,7 +98,10 @@ jobs:
           tool: cross
       - name: Set the release version
         shell: bash
-        run: sed -i -e "0,/authors/s/^version = .*/version = \"$VERSION\"/" Cargo.toml
+        run: |
+          sed -E '/^\[(workspace\.)?package\]/,/^\[/ s/^version = .*/version = "'"$VERSION"'"/' Cargo.toml > Cargo.toml.next
+          mv Cargo.toml.next Cargo.toml
+          grep -q "^version = \"$VERSION\"" Cargo.toml || { echo "::error::Cargo.toml has no version line in [package] or [workspace.package] to set"; exit 1; }
       - name: Build
         shell: bash
         run: |
@@ -150,7 +155,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Publish to crates.io
         run: |
-          sed -i -e "0,/authors/s/^version = .*/version = \"$VERSION\"/" Cargo.toml
+          sed -E '/^\[(workspace\.)?package\]/,/^\[/ s/^version = .*/version = "'"$VERSION"'"/' Cargo.toml > Cargo.toml.next
+          mv Cargo.toml.next Cargo.toml
+          grep -q "^version = \"$VERSION\"" Cargo.toml || { echo "::error::Cargo.toml has no version line in [package] or [workspace.package] to set"; exit 1; }
           cargo publish --allow-dirty --jobs 1 --no-verify
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
@@ -162,7 +169,7 @@ jobs:
           server_port: ${{ secrets.MAIL_PORT }}
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_PASSWORD }}
-          subject: ${{ github.event.repository.name }} version ${{ needs.prepare.outputs.release_version }} published
+          subject: ansible-wrapper version ${{ needs.prepare.outputs.release_version }} published
           body: See ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.prepare.outputs.release_version }} for details.
           to: ${{ secrets.MAIL_RECIPIENT }}
           from: ${{ secrets.MAIL_SENDER }}
@@ -171,5 +178,5 @@ jobs:
         with:
           room_id: ${{ secrets.MATRIX_ROOM_ID }}
           access_token: ${{ secrets.MATRIX_ACCESS_TOKEN }}
-          message: ${{ github.event.repository.name }} version [${{ needs.prepare.outputs.release_version }}](${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.prepare.outputs.release_version }}) published
+          message: ansible-wrapper version [${{ needs.prepare.outputs.release_version }}](${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.prepare.outputs.release_version }}) published
           server: ${{ secrets.MATRIX_SERVER }}
