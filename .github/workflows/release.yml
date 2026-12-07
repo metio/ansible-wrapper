@@ -146,7 +146,7 @@ jobs:
       - name: Calculate Checksums
         run: sha256sum ./*.tar.gz > SHA256SUMS
         working-directory: dist
-      - uses: metio/ci/cosign-sign-blob@ea51f93c544bfae83c8aaa180ea6c5ff2e8da2b3 # 2026.11.29225659
+      - uses: metio/ci/cosign-sign-blob@ca68d4ecc3737498d4c1dba01bc18d92ecf5f627 # 2026.12.6061309
         with:
           file: dist/SHA256SUMS
       - name: Create Release
