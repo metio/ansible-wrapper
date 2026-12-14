@@ -12,10 +12,10 @@ permissions:
 jobs:
   rust:
     name: Rust
-    uses: metio/ci/.github/workflows/rust.yml@ca68d4ecc3737498d4c1dba01bc18d92ecf5f627 # 2026.12.6061309
+    uses: metio/ci/.github/workflows/rust.yml@1936f21f7eb207653b89aa02b43954c55b51f930 # 2026.12.13152523
   lint:
     name: Lint
-    uses: metio/ci/.github/workflows/lint.yml@ca68d4ecc3737498d4c1dba01bc18d92ecf5f627 # 2026.12.6061309
+    uses: metio/ci/.github/workflows/lint.yml@1936f21f7eb207653b89aa02b43954c55b51f930 # 2026.12.13152523
   verify:
     name: Verify
     needs: [rust, lint]
