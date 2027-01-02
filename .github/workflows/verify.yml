@@ -12,6 +12,10 @@ permissions:
 jobs:
   rust:
     name: Rust
+    # The full build runs once per change, in the merge group: on a pull
+    # request this job is skipped, which Verify counts as passed, because the
+    # change already passed the full local gate before it was pushed.
+    if: github.event_name == 'merge_group'
     uses: metio/ci/.github/workflows/rust.yml@1936f21f7eb207653b89aa02b43954c55b51f930 # 2026.12.13152523
   lint:
     name: Lint
