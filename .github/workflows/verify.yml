@@ -16,10 +16,10 @@ jobs:
     # request this job is skipped, which Verify counts as passed, because the
     # change already passed the full local gate before it was pushed.
     if: github.event_name == 'merge_group'
-    uses: metio/ci/.github/workflows/rust.yml@1936f21f7eb207653b89aa02b43954c55b51f930 # 2026.12.13152523
+    uses: metio/ci/.github/workflows/rust.yml@565374227e048644b1c83074c7ea61aa69b8185a # 2026.12.31133503
   lint:
     name: Lint
-    uses: metio/ci/.github/workflows/lint.yml@1936f21f7eb207653b89aa02b43954c55b51f930 # 2026.12.13152523
+    uses: metio/ci/.github/workflows/lint.yml@565374227e048644b1c83074c7ea61aa69b8185a # 2026.12.31133503
   verify:
     name: Verify
     needs: [rust, lint]
